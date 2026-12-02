@@ -628,22 +628,34 @@ graph TD
     ind["qrp-indicators<br/>sma, ema, rsi, volatility"]
     stats["qrp-stats<br/>bootstrap, Monte Carlo, jackknife"]
     engine["qrp-engine<br/>bar loop, fills, metrics"]
-    options["qrp-options<br/>pricing, Greeks, IV surface, rates"]
+    matching["qrp-matching<br/>price-time order book"]
+    pnl["qrp-pnl<br/>P&L attribution"]
+    options["qrp-options<br/>pricing, Greeks, IV surface, rates, swaps"]
+    equity["qrp-equity<br/>DCF, comps, research note"]
+    realassets["qrp-realassets<br/>NOI, direct cap, property DCF"]
+    feed["qrp-feed<br/>TCP bar streaming, resume"]
+    onchain["qrp-onchain<br/>AMM LP analytics"]
     report["qrp-report<br/>fee model, fund comparison, narrative"]
     portfolio["qrp-portfolio<br/>optimizer SPI, constraints, covariance"]
     signals["qrp-signals<br/>rank IC, significance, signal generator"]
     native["qrp-native<br/>OpenMP kernel + arena allocator via FFM"]
     app["qrp-app<br/>CLI + JavaFX workbench"]
     warehouse["qrp-warehouse<br/>Postgres schema + JDBC repositories"]
-    api["qrp-api<br/>Spring Boot REST endpoint"]
+    api["qrp-api<br/>Spring Boot REST endpoints"]
 
     data --> core
     ind --> core
     stats --> core
     engine --> core
     engine --> stats
+    matching --> core
+    matching --> engine
+    pnl --> core
+    pnl --> engine
     options --> core
     options --> stats
+    equity --> options
+    feed --> core
     report --> core
     report --> engine
     report --> stats
@@ -666,7 +678,11 @@ graph TD
     warehouse --> data
     api --> app
     api --> warehouse
+    api --> pnl
 ```
+
+`qrp-realassets` and `qrp-onchain` have no edges: both are self-contained
+valuation libraries that depend on no other module.
 
 The dotted edges are the point: `qrp-app` never imports an indicator or a compute
 kernel, and `qrp-engine` carries `qrp-indicators` as a *test* dependency only —
@@ -683,14 +699,18 @@ boundary is enforced by the build rather than described in a document.
 | `qrp-matching` | Price-time-priority limit order book matching engine: resting orders, crossing, partial fills, cancellation; a third `ExecutionModel` fed by synthetic order flow off the sample OHLCV data | [spec](docs/spec-matching.md) |
 | `qrp-pnl` | Decomposes a backtest run's realized P&L into price-move and execution-cost (commission/slippage) components, proven to reconcile exactly to the run's actual equity change, plus a memo-only implied-carry figure | [spec](docs/spec-pnl-attribution.md) |
 | `qrp-stats` | Block bootstrap, Monte Carlo paths, jackknife correlation, VaR/ES | [spec](docs/spec-stats.md) |
-| `qrp-options` | Black-Scholes-Merton, binomial trees, Monte Carlo, implied vol, the surface, no-arbitrage diagnostics, the Treasury curve | [spec](docs/spec-options.md) |
+| `qrp-options` | Black-Scholes-Merton, binomial trees, Monte Carlo, implied vol, the surface, no-arbitrage diagnostics, the Treasury curve, `SwapValuation` and `SwaptionPricer` | [spec](docs/spec-options.md), [spec](docs/spec-swaps.md) |
+| `qrp-equity` | `EquityDcfValuation` off the Treasury curve, `ComparableMultiplesValuation` against real peer P/E ratios, `EquityResearchNoteGenerator` (Markdown research note) | [spec](docs/spec-equity-research.md) |
+| `qrp-realassets` | `NoiCalculator`, `DirectCapValuation`, `DcfValuation` (growing NOI plus exit-cap terminal value), `DiscountVacancySensitivityGrid` over a synthetic rent roll | [spec](docs/spec-realassets.md) |
 | `qrp-report` | `ManagementFeeModel`, `FundComparisonTable` (fee-adjusted, risk-ranked returns vs. a benchmark), template and optional-Ollama `NarrativeGenerator` | [spec](docs/spec-report.md) |
 | `qrp-portfolio` | `PortfolioOptimizer` SPI, `PortfolioConstraints`, `CovarianceEstimator`, `MeanVarianceOptimizer`, `EqualRiskContributionOptimizer`, `PortfolioBacktestEngine` (scheduled multi-instrument rebalancing over the existing single-instrument engine) | [spec](docs/spec-portfolio.md) |
 | `qrp-signals` | `RankTransform`, `InformationCoefficient` (Spearman rank IC), `SignalSignificance` (z-test over an IC series), `CrossSectionalSignalGenerator` (one indicator's cross-sectional rank into an `expectedReturns` forecast) | [spec](docs/spec-signals.md) |
 | `qrp-native` | C++17 + OpenMP kernel bound through the foreign function API; `ArenaAllocator` (mmap-backed) and `MallocAllocator` behind the identical interface, backing the block-bootstrap median kernel's per-draw scratch buffer | [runbook](docs/runbook.md), [spec](docs/spec-memory.md) |
 | `qrp-app` | `run` / `list` / `workbench` / `options` / `compare` / `portfolio` | [spec](docs/spec-app.md) |
+| `qrp-feed` | `FeedServer`/`FeedClient` over the length-prefixed `FeedProtocol`: per-subscriber bounded queues, a bounded resume backlog, reconnect with exponential backoff and no gap or duplicate | [spec](docs/spec-feed.md) |
+| `qrp-onchain` | `AmmLpAnalyzer` (impermanent loss and cumulative fee income for an AMM liquidity provider) over swaps simulated against `onchain/src/ConstantProductPool.sol` | [spec](docs/spec-onchain.md) |
 | `qrp-warehouse` | Real, embedded PostgreSQL (Flyway-migrated star schema: instrument/strategy dimensions, price-bar and backtest/report-run facts), plain JDBC repositories, a CSV-to-warehouse backfill loader | [spec](docs/spec-warehouse.md) |
-| `qrp-api` | Spring Boot `POST /api/runs`, `GET /api/runs/{id}`, `GET /api/reports/compare` and `GET /api/warehouse/prices` -- the CLI's own `CliArguments`/`BacktestRunner` and `CompareArguments`/`CompareRunner`, over HTTP, reading/writing through `qrp-warehouse` | [spec](docs/spec-api.md) |
+| `qrp-api` | Spring Boot `POST /api/runs`, `GET /api/runs/{id}`, `GET /api/reports/compare`, `GET /api/warehouse/prices` and `GET /api/pnl/attribution` -- the CLI's own `CliArguments`/`BacktestRunner` and `CompareArguments`/`CompareRunner`, over HTTP, reading/writing through `qrp-warehouse`, plus `qrp-pnl`'s attribution of a run | [spec](docs/spec-api.md) |
 
 ## What is deliberately not here
 

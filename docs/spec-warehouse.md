@@ -52,12 +52,12 @@ apply the same way. **Both V2 and V3
 exist because a first design was found incomplete after it shipped, not
 because the schema was planned in three passes:** V1's `fact_backtest_run`
 only stored the five headline metrics, which could not reproduce
-`RunResponse`'s full shape (an existing API contract this project's
-restrictions forbid narrowing) — see the plan log for step 2. V1's
+`RunResponse`'s full shape (an existing API contract that must not be
+narrowed), which V2 fixes by storing the full response. V1's
 `fact_report_run` cache key omitted the strategy's own params and both
 management fee rates, so two requests differing only in `--fee` would have
-silently collided onto the same cached report — see the plan log for step
-3. Both gaps were caught by tests failing (or, for the fee gap, by
+silently collided onto the same cached report, which V3 fixes by widening
+the key. Both gaps were caught by tests failing (or, for the fee gap, by
 reasoning through the key before shipping it) rather than discovered later
 against real traffic.
 
