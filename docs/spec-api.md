@@ -8,9 +8,9 @@ Status: complete (Extension 6, step 1-2; Extension 7, step 1-2)
 point for running a backtest: the CLI (`QrpCli`) and the JavaFX workbench both
 call it, and neither duplicates the other's parsing, defaulting or execution
 logic. `qrp-api` is a third caller of that same method, over HTTP instead of a
-terminal or a window — built to demonstrate Spring Boot / Java web-service
-skills a job posting asked for, using the platform's own established pattern
-of front ends sharing one core rather than inventing a second.
+terminal or a window — so any HTTP client can run a backtest without a
+local JDK or the CLI, using the platform's own established pattern of front
+ends sharing one core rather than inventing a second.
 
 ## Requirements
 

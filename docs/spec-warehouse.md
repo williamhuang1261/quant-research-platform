@@ -4,15 +4,15 @@ Status: implemented (Extension 12, steps 1-3)
 
 ## Why this exists
 
-A background portfolio-fit check run while tailoring a CV for a PIMCO
-Technology Analyst posting flagged that the platform's only existing
-database use, `tools/energy_db.py`, is a single-table SQLite script the
-project's own README calls "deliberately minimal," and that `qrp-api`'s own
-spec stated plainly: "No persistence. Every run is stateless." The posting
-explicitly lists "SQL, RDBMS and data warehouse skills or experience" as a
-requirement. `qrp-warehouse` closes that gap with a real RDBMS, a small
-star schema, and a genuine read/write layer in front of `qrp-api`'s two
-existing compute endpoints.
+The platform had no persistence. Its only database use,
+`tools/energy_db.py`, is a single-table SQLite script the project's own
+README calls "deliberately minimal," and `qrp-api`'s own spec stated
+plainly: "No persistence. Every run is stateless." That meant an identical
+request recomputed a full backtest every time, a finished run could not be
+fetched again by id, and price history lived only in CSV files that could
+not be queried by date range. `qrp-warehouse` closes that gap with a real
+RDBMS, a small star schema, and a genuine read/write layer in front of
+`qrp-api`'s two existing compute endpoints.
 
 ## Requirements
 
@@ -45,9 +45,10 @@ hosted Postgres instance is a config change, not a code change.
 **D2 — Flyway, not a hand-rolled schema check.** `V1__init.sql`,
 `V2__backtest_run_full_response.sql` and `V3__report_run_full_key.sql` are
 real, ordered, checksummed migrations, run automatically by
-`WarehouseDataSourceFactory.create()`. A migration tool is itself part of
-the "RDBMS skills" a posting like this expects — not just writing `SELECT`
-statements, but managing schema evolution over time. **Both V2 and V3
+`WarehouseDataSourceFactory.create()`. A schema that is going to change
+needs a migration tool, not just `SELECT` statements: each change is a
+versioned, ordered step that a fresh database and an existing one both
+apply the same way. **Both V2 and V3
 exist because a first design was found incomplete after it shipped, not
 because the schema was planned in three passes:** V1's `fact_backtest_run`
 only stored the five headline metrics, which could not reproduce

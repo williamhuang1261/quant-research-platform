@@ -2,8 +2,8 @@
 """CI merge-gate over this platform's own pinned golden-run test numbers.
 
 Five test classes across this repo pin exact numeric outputs of a real
-backtest/portfolio/signal/report run (see `mprojects.md`'s do-not-remove
-lists in the CV repo for why each one matters). Those numbers are meant to
+backtest/portfolio/signal/report run (see docs/spec-merge-gate.md for
+which five and why each one matters). Those numbers are meant to
 move only when the underlying behaviour changes on purpose, with an
 accompanying doc update explaining why -- never as a silent side effect of
 an unrelated change. This script diffs two git refs, extracts every

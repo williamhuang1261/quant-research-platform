@@ -11,7 +11,7 @@ import java.util.Locale;
  * here applied to a single equity instead.
  *
  * <p>The catalyst/thesis paragraph and the key-risks list are the
- * candidate's own analysis, passed through verbatim -- this class only
+ * author's own analysis, passed through verbatim -- this class only
  * assembles them next to the numbers it computes. Generating that prose
  * would defeat the point of the note: the written judgment is the artifact,
  * not the arithmetic around it.

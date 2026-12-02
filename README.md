@@ -806,7 +806,7 @@ in a specific real share class actually paid."
 
 ## Testing
 
-`mvn verify` runs 452 tests. Three of them carry more weight than the rest:
+`mvn verify` runs 594 tests. Three of them carry more weight than the rest:
 
 - **`IndicatorContractTest`** reads `META-INF/services`, asserts the registry
   discovered exactly those providers, then holds every discovered indicator to

@@ -168,8 +168,8 @@ confirm the output matches byte for byte before trusting it.
 generated. `RatesCurve` exists as an independent capability -- a real curve, a
 real fetched snapshot -- but nothing in the surface-fitting path consumes it
 yet. Wiring a curve-derived rate into `ImpliedVolatility.solve` per contract
-tenor, rather than a flat number, is the natural next increment and is listed
-as one in `mprojects.md`. The CLI report states this explicitly rather than
+tenor, rather than a flat number, is the natural next increment. The CLI
+report states this explicitly rather than
 implying more integration than exists.
 
 ## Not here, deliberately

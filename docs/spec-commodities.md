@@ -95,8 +95,8 @@ directly rather than only its summary.
 
 - **No futures or forward curve.** Only the daily spot print is modelled;
   no term structure, no basis, no storage/carry cost.
-- **No weather data**, despite weather being the stated driver of power/gas
-  demand in Engelhart's own posting -- the Henry Hub spot series alone
+- **No weather data**, despite weather being a primary driver of power/gas
+  demand -- the Henry Hub spot series alone
   cannot separate a weather-driven move from any other cause, and no
   weather dataset was joined in to make that claim.
 - **No real-time feed.** One EIA-reported daily print per trading day, no

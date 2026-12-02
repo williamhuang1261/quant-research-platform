@@ -50,7 +50,7 @@ perpetuity is the standard choice here instead. `terminalGrowthRate` is
 validated to be strictly less than `discountRate`, since the perpetuity
 formula diverges (or goes negative) otherwise.
 
-## D4 -- the FCF growth assumption is the candidate's own stated estimate, not a consensus figure
+## D4 -- the FCF growth assumption is the author's own stated estimate, not a consensus figure
 
 `EquityDcfValuation.Inputs.fcfGrowthRate` is supplied by the caller, not
 derived from any historical trend in `EquityFundamentals`. The two committed

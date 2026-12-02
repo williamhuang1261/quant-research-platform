@@ -31,7 +31,7 @@ companies at the same fetch date. Columns: `ticker`, `peer_ticker`,
 This is a point-in-time snapshot of a handful of headline numbers, not a
 financial-statement database. There is no historical time series, no segment
 breakdown, and no adjustment for one-time items -- `EquityDcfValuation`'s
-free-cash-flow growth assumption is the candidate's own stated estimate, not
+free-cash-flow growth assumption is the author's own stated estimate, not
 a figure derived from this data. `docs/spec-equity-research.md` states this
 explicitly.
 

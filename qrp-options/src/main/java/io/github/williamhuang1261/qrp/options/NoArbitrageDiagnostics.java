@@ -14,9 +14,9 @@ import java.util.TreeMap;
  *
  * <p>"Static" and "model-free" both matter. These three checks need no
  * assumption about the process the underlying follows -- they follow from
- * absence of arbitrage alone, which is what the posting's "identify pricing
- * anomalies" bullet is actually asking for: a violation here is a data or
- * quoting problem, not a disagreement between models.
+ * absence of arbitrage alone, which is what makes them the right test for
+ * pricing anomalies: a violation here is a data or quoting problem, not a
+ * disagreement between models.
  *
  * <ol>
  *   <li><b>Butterfly convexity in strike.</b> A call's price must be a convex

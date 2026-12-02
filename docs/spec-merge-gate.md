@@ -104,10 +104,10 @@ analysis.
 
 ## Extension 14 -- LLM-drafted root-cause summary
 
-Built for HP IQ's Software Engineering Intern, Product & Developer
-Productivity posting, which names JIRA triage, root-cause analysis and
-quality automation over pre-trained LLMs explicitly. This extension is the
-smallest additive step available in that direction: when the gate above
+A blocked PR still leaves a reviewer to work out from two raw literal
+lists what actually moved and why, which is the slow, repetitive part of
+triage. This extension is the smallest additive step toward automating that
+first pass with a pre-trained LLM: when the gate above
 already decided to block a PR, `draft_root_cause_summary` (in
 `tools/merge_gate.py`) sends the same before/after literal lists `main()`
 already prints to the Claude API and asks for a short root-cause guess and

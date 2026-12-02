@@ -31,9 +31,10 @@ first cut rather than a change to something people depend on.
 
 ## [Unreleased] — derivatives extension
 
-Extended for the DV Trading / DV Securities Futures & Options Trading Analyst
-Intern posting (2026-08-26). Additive only; nothing above is removed or
-changed in behaviour.
+Adds option and fixed-income pricing on top of the equity core: closed-form
+and lattice pricers with Greeks, an implied-volatility surface checked for
+static arbitrage, and bond analytics over a real Treasury curve. Additive
+only; nothing above is removed or changed in behaviour.
 
 ### Added
 - `qrp-options` — Black-Scholes-Merton with analytic delta/gamma/vega/theta/rho;
@@ -69,12 +70,14 @@ changed in behaviour.
 
 ## [Unreleased] — limit-order-book execution model
 
-Extended for the AQR Capital Management 2027 Trading Analyst posting
-(2026-08-26). Additive only; nothing above is removed or changed in
-behaviour — `MarketOpenExecutionModel` reproduces the pre-extension fill
-logic exactly, and `BacktestIntegrationTest`'s golden-run numbers
-(final equity `92,229.0094522352`, CAGR `-0.0411589578`, Sharpe
-`-0.1745144272`, max drawdown `0.2414947349`, 11 trades) are unchanged.
+Puts the bar loop's fill logic behind an `ExecutionModel` interface so a
+backtest can choose between the original fill-at-open model and a limit order
+resting against a synthetic order book, where size beyond the book's depth
+fills partially or not at all. Additive only; nothing above is removed or
+changed in behaviour — `MarketOpenExecutionModel` reproduces the pre-extension
+fill logic exactly, and `BacktestIntegrationTest`'s golden-run numbers (final
+equity `92,229.0094522352`, CAGR `-0.0411589578`, Sharpe `-0.1745144272`, max
+drawdown `0.2414947349`, 11 trades) are unchanged.
 
 ### Added
 - `qrp-engine` — `ExecutionModel`, the interface behind the bar loop's fill
@@ -111,11 +114,12 @@ logic exactly, and `BacktestIntegrationTest`'s golden-run numbers
 
 ## [Unreleased] — fund comparison and competitive analysis report
 
-Extended for the Mackenzie Investments (IGM Financial) Summer Intern 2027,
-Inside Sales posting (2026-08-26). Additive only; nothing above is removed or
-changed in behaviour — the new `qrp-report` module depends only on
-`qrp-core`, `qrp-engine` and `qrp-stats`, and the new `compare` command sits
-beside `run`/`list`/`workbench`/`options` without touching any of them.
+Adds a side-by-side comparison of funds against a benchmark, net of management
+fees, with a plain-language summary of the result. Additive only; nothing
+above is removed or changed in behaviour — the new `qrp-report` module depends
+only on `qrp-core`, `qrp-engine` and `qrp-stats`, and the new `compare`
+command sits beside `run`/`list`/`workbench`/`options` without touching any of
+them.
 
 ### Added
 - `qrp-report` — `ManagementFeeModel` (a flat annual MER compounded per bar
@@ -155,11 +159,13 @@ beside `run`/`list`/`workbench`/`options` without touching any of them.
 
 ## [Unreleased] — portfolio construction under constraints
 
-Extended for the AQR Capital Management Portfolio Implementation Analyst
-posting (2026-08-26). Additive only; nothing above is removed or changed in
-behaviour — the new `qrp-portfolio` module composes the existing
-single-instrument `BacktestEngine` per instrument rather than modifying it,
-so `BacktestIntegrationTest`'s golden-run numbers (final equity
+Moves the platform from single-instrument backtests to multi-instrument
+portfolios: weights are chosen by a pluggable optimizer under weight,
+turnover, leverage and sector constraints, then rebalanced and backtested.
+Additive only; nothing above is removed or changed in behaviour — the new
+`qrp-portfolio` module composes the existing single-instrument
+`BacktestEngine` per instrument rather than modifying it, so
+`BacktestIntegrationTest`'s golden-run numbers (final equity
 `92,229.0094522352`, CAGR `-0.0411589578`, Sharpe `-0.1745144272`, max
 drawdown `0.2414947349`, 11 trades) are unchanged, and the new `portfolio`
 command sits beside `run`/`list`/`workbench`/`options`/`compare` without
@@ -217,12 +223,13 @@ touching any of them.
 
 ## [Unreleased] — cross-sectional signal generation
 
-Extended for the Connor, Clark & Lunn Investment Management Intern,
-Quantitative Equity Analyst posting (2026-08-27). Additive only; nothing
-above is removed or changed in behaviour — the new `qrp-signals` module adds
-no field to `PortfolioOptimizer` or `PortfolioBacktestEngine`, and the
-`portfolio` command's existing flat-momentum default is unchanged unless
-`--signal` is passed.
+Gives the portfolio optimizer a forecast to allocate against: an indicator's
+cross-sectional rank becomes a per-instrument expected return, and its
+information coefficient is measured with a significance test before it is
+trusted. Additive only; nothing above is removed or changed in behaviour — the
+new `qrp-signals` module adds no field to `PortfolioOptimizer` or
+`PortfolioBacktestEngine`, and the `portfolio` command's existing
+flat-momentum default is unchanged unless `--signal` is passed.
 
 ### Added
 - `qrp-signals` — `RankTransform` (average-rank ties); `InformationCoefficient`
@@ -256,10 +263,10 @@ no field to `PortfolioOptimizer` or `PortfolioBacktestEngine`, and the
 
 ## [Unreleased] — Spring Boot REST API
 
-Extended for the RBC Wealth Management Winter Technology/Developer Co-op
-posting (2026-08-27). Additive only; nothing above is removed or changed in
-behaviour — `qrp-api` is a new, ninth module that calls the existing
-`qrp-app` code unmodified.
+Exposes the backtest runner over HTTP as a third front end beside the CLI and
+the JavaFX workbench, sharing the same parsing and execution path. Additive
+only; nothing above is removed or changed in behaviour — `qrp-api` is a new,
+ninth module that calls the existing `qrp-app` code unmodified.
 
 ### Added
 - `qrp-api` — `QrpApiApplication` (`@SpringBootApplication`), `RunController`
@@ -285,10 +292,10 @@ behaviour — `qrp-api` is a new, ninth module that calls the existing
 
 ## [Unreleased] — fund comparison report over REST
 
-Extended for the BMO Capital Markets Winter 2027 Full Stack Engineer
-(Data Cognition Team) posting (2026-08-27). Additive only; nothing above is
-removed or changed — a second endpoint in the existing `qrp-api` module,
-calling existing `qrp-report`/`qrp-app` code unmodified.
+Makes the fund comparison report available over the same REST API as backtest
+runs. Additive only; nothing above is removed or changed — a second endpoint
+in the existing `qrp-api` module, calling existing `qrp-report`/`qrp-app` code
+unmodified.
 
 ### Added
 - `qrp-api` — `ReportController` (`GET /api/reports/compare`), translating
@@ -310,12 +317,11 @@ calling existing `qrp-report`/`qrp-app` code unmodified.
 
 ## [Unreleased] — RDBMS/data-warehouse persistence layer
 
-Extended for a PIMCO Technology Analyst, Software Engineering (EMEA)
-posting (2026-08-31), flagged by a portfolio-fit check during CV tailoring:
-the platform's only prior database use (`tools/energy_db.py`, SQLite) was
-explicitly minimal, and this file's own "no-persistence" line, above, was
-literally true until now. Additive only; both existing `qrp-api` endpoints
-gain a read/write layer, nothing already shipped is removed.
+Gives the platform persistence. Every run was previously stateless, and the
+only prior database use (`tools/energy_db.py`, SQLite) was explicitly minimal;
+this file's own "no-persistence" line, above, was literally true until now.
+Additive only; both existing `qrp-api` endpoints gain a read/write layer,
+nothing already shipped is removed.
 
 ### Added
 - `qrp-warehouse` (14th module) — a real, embedded PostgreSQL server
